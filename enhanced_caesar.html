@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remote Caesar Cipher</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #f9f9ff, #d0ebff);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #343a40;
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+      color: #007bff;
+    }
+    .menu {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .menu button {
+      flex: 1;
+      padding: 1rem;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .menu button:hover {
+      background-color: #0056b3;
+    }
+    .section {
+      display: none;
+      margin-top: 2rem;
+    }
+    textarea, input {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1rem;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    .output {
+      background: #f1f3f5;
+      padding: 1rem;
+      border-radius: 5px;
+    }
+    .visible {
+      display: block !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔐 Remote Caesar Cipher System</h1>
+    <p>Voice-powered secure Caesar encryption with QR sharing</p>
+  </header>
+
+  <div class="container">
+    <div class="menu">
+      <button onclick="showSection('simple')">Simple Encrypt/Decrypt (Local)</button>
+      <button onclick="showSection('encrypt')">Encrypt & Share</button>
+      <button onclick="showSection('decrypt')">Decrypt Message</button>
+      <button onclick="showSection('saved')">Saved Messages</button>
+    </div>
+
+    <div id="simple" class="section">
+      <h2>Simple Encrypt/Decrypt</h2>
+      <input type="number" id="simpleShift" min="1" max="25" placeholder="Enter shift (1-25)" />
+      <textarea id="simpleMessage" placeholder="Enter your message..."></textarea>
+      <button onclick="simpleEncrypt()">Encrypt</button>
+      <button onclick="simpleDecrypt()">Decrypt</button>
+      <div class="output" id="simpleOutput"></div>
+    </div>
+
+    <div id="encrypt" class="section">
+      <h2>Encrypt and Create Shareable Message</h2>
+      <input type="number" id="shareShift" min="1" max="25" placeholder="Enter shift (1-25)" />
+      <textarea id="shareMessage" placeholder="Enter message to encrypt..."></textarea>
+      <button onclick="encryptAndShare()">Encrypt and Share</button>
+      <div class="output" id="shareOutput"></div>
+    </div>
+
+    <div id="decrypt" class="section">
+      <h2>Decrypt Received Message</h2>
+      <textarea id="decryptText" placeholder="Enter encrypted text..."></textarea>
+      <input type="number" id="decryptShift" min="1" max="25" placeholder="Enter shift (1-25)" />
+      <button onclick="decryptMessage()">Decrypt</button>
+      <div class="output" id="decryptOutput"></div>
+    </div>
+
+    <div id="saved" class="section">
+      <h2>Saved Messages (Mock View)</h2>
+      <div class="output">
+        <p>Saved messages listing not implemented on web client (used in Python only).</p>
+        <p>You can import JSON file manually from local save.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('visible'));
+      document.getElementById(id).classList.add('visible');
+    }
+
+    function caesarCipher(text, shift) {
+      return text.split('').map(char => {
+        if (char.match(/[a-z]/i)) {
+          const code = char.charCodeAt(0);
+          const base = char === char.toLowerCase() ? 97 : 65;
+          return String.fromCharCode(((code - base + shift + 26) % 26) + base);
+        }
+        return char;
+      }).join('');
+    }
+
+    function simpleEncrypt() {
+      const text = document.getElementById('simpleMessage').value;
+      const shift = parseInt(document.getElementById('simpleShift').value);
+      const encrypted = caesarCipher(text, shift);
+      const decrypted = caesarCipher(encrypted, -shift);
+      document.getElementById('simpleOutput').innerHTML = `🔐 Encrypted: <b>${encrypted}</b><br>🔓 Decrypted: <b>${decrypted}</b>`;
+    }
+
+    function simpleDecrypt() {
+      const text = document.getElementById('simpleMessage').value;
+      const shift = parseInt(document.getElementById('simpleShift').value);
+      const decrypted = caesarCipher(text, -shift);
+      document.getElementById('simpleOutput').innerHTML = `🔓 Decrypted: <b>${decrypted}</b>`;
+    }
+
+    function encryptAndShare() {
+      const message = document.getElementById('shareMessage').value;
+      const shift = parseInt(document.getElementById('shareShift').value);
+      const encrypted = caesarCipher(message, shift);
+      const id = Math.random().toString(36).substring(2, 10);
+      const timestamp = new Date().toISOString();
+
+      const output = `
+        🔐 ENCRYPTED MESSAGE 🔐<br>
+        Message ID: <b>${id}</b><br>
+        Encrypted Text: <b>${encrypted}</b><br>
+        Shift Key: <b>${shift}</b><br>
+        Timestamp: ${timestamp}<br><br>
+        📱 TO DECRYPT:<br>
+        1. Use Decrypt Message option<br>
+        2. Enter encrypted text and shift key
+      `;
+      document.getElementById('shareOutput').innerHTML = output;
+    }
+
+    function decryptMessage() {
+      const text = document.getElementById('decryptText').value;
+      const shift = parseInt(document.getElementById('decryptShift').value);
+      const decrypted = caesarCipher(text, -shift);
+      document.getElementById('decryptOutput').innerHTML = `✅ Decrypted Message: <b>${decrypted}</b>`;
+    }
+  </script>
+</body>
+</html>
